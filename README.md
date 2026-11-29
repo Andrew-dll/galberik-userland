@@ -14,6 +14,8 @@
 Userland-only WebKit exploit for the PlayStation 5 User's Guide WebView, firmware
 13.60 through 14.10.
 
+<h2 align="center">NOT A FULL JAILBREAK!</h2>
+
 > **Scope.** This chain stays in userland. It does not contain a kernel
 > exploit, privilege escalation, or an ELF loader, and the payload runs inside
 > the sandboxed WebContent process (uid 1).
