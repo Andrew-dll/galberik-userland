@@ -1,4 +1,6 @@
 // PS5 firmware 14.10 offsets: verified against dump/14.10 (Neko.1400).
+// libkernel offsets aligned with 14.00 (same libkernel build, confirmed by
+// runtime LK_PROBE: errno_ptr & 0xfff = 0x890 matches 14.00 lk_errno 0xf890).
 
 //#region 14.10
 const OFFSETS = {
@@ -23,9 +25,9 @@ const OFFSETS = {
   wk_pop_rsp_ret: 0xa1488,
   wk_errno_got: 0x3352240,
   wk_strerror_got: 0x3352260,
-  lk_errno: 0x2e00,
-  lk_close: 0x440,
-  lk_notify: 0x1c040,
+  lk_errno: 0xf890,
+  lk_close: 0x1c500,
+  lk_notify: 0x49a0,
   lc_strerror: 0x0, // unused: libc_strerror is read from wk_strerror_got
 };
 //#endregion

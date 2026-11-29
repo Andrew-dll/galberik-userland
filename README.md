@@ -40,32 +40,11 @@ replaces `Vector<std::reference_wrapper<CSSFontFace>>` with
 |---|---|---|---|---|
 | `13.60` | `Neko.1340` (`e63acdc1…`) | verified | device-calibrated | reference profile |
 | `14.00` | `Neko.1400` | verified against dumps | device-calibrated | tested on device |
-| `14.10` | `Neko.1400` | verified against dumps | shipped | validate on device |
+| `14.10` | `Neko.1400` | verified against dumps | device-calibrated | tested on device |
 | `14.20`+ | — | — | — | patched upstream, not supported |
 
 `14.00` and `14.10` NKWebKit LOAD segments are byte-identical, so the WebKit
 offsets are shared.
-
-## TODO: calibrate 14.10
-
-`13.60` and `14.00` are validated on retail hardware. To finish `14.10`:
-
-- [ ] Re-verify the offsets in `src/firmware/offsets/<version>.js` against the
-      NKWebKit and libkernel dumps for your exact build.
-- [ ] Run the chain once without changing code and keep the server console
-      output.
-- [ ] Read `SCAN_ENTER`, `STRING_SCAN`, `WINNER`, `CAL_TARGET` and
-      `SPLIT_TARGET` to measure the winning carrier and the real indices.
-- [ ] Tune `early_string_index`, `early_dash_index`, `winner_anchor` and
-      `stage_bias_cells` in `src/firmware/calibration/<version>.js` until the
-      drift checks stop failing: `INCONCLUSIVE_CAL_INDEX_DRIFT`,
-      `INCONCLUSIVE_DIRECT_DASH_INDEX_DRIFT`, `CAL_GEOMETRY_MISMATCH`,
-      `EARLY_IDENTITY_DRIFT`, `EARLY_PLAN_GEOMETRY_DRIFT`.
-- [ ] Optionally record the observed values in `expected` for reference.
-- [ ] Set `calibrated: true` only after a clean run ends in `VERDICT <pid>`
-      with the notification shown.
-- [ ] Open a PR with the firmware version/build ID, the calibration file and
-      the server output that proves the run.
 
 ## Requirements
 
@@ -204,8 +183,7 @@ completion channel rather than an `await`.
 
 ### 14.00 / 14.10
 
-`14.00` and `14.10` share the WebKit-side offsets. The `libkernel` values
-differ.
+`14.00` and `14.10` share the WebKit-side offsets and the `libkernel` values.
 
 | Field | 14.10 | 14.00 |
 |---|---:|---:|
@@ -227,9 +205,9 @@ differ.
 | `wk_pop_rsp_ret` | `0xa1488` | `0xa1488` |
 | `wk_errno_got` | `0x3352240` | `0x3352240` |
 | `wk_strerror_got` | `0x3352260` | `0x3352260` |
-| `lk_errno` (`__error`) | `0x2e00` | `0xf890` |
-| `lk_close` (syscall stub) | `0x440` | `0x1c500` |
-| `lk_notify` | `0x1c040` | `0x49a0` |
+| `lk_errno` (`__error`) | `0xf890` | `0xf890` |
+| `lk_close` (syscall stub) | `0x1c500` | `0x1c500` |
+| `lk_notify` | `0x49a0` | `0x49a0` |
 
 Static checks performed while deriving these values:
 
@@ -314,6 +292,7 @@ Use this only on hardware you own and are authorised to test.
 - [0xyg3n](https://github.com/0xyg3n)
 - [jordyidk](https://github.com/jordyidk)
 - [timytookatimber](https://github.com/timytookatimber) — 14.00 offset fixes and testing
+- [5a796d](https://github.com/5a796d) — 14.10 offsets and testing
 
 For the time spent on research.
 
