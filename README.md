@@ -227,9 +227,9 @@ differ.
 | `wk_pop_rsp_ret` | `0xa1488` | `0xa1488` |
 | `wk_errno_got` | `0x3352240` | `0x3352240` |
 | `wk_strerror_got` | `0x3352260` | `0x3352260` |
-| `lk_errno` (`__error`) | `0x2e00` | `0x2e10` |
-| `lk_close` (syscall stub) | `0x440` | `0x450` |
-| `lk_notify` | `0x1c040` | `0x1bf90` |
+| `lk_errno` (`__error`) | `0x2e00` | `0xf890` |
+| `lk_close` (syscall stub) | `0x440` | `0x1c500` |
+| `lk_notify` | `0x1c040` | `0x49a0` |
 
 Static checks performed while deriving these values:
 
@@ -313,6 +313,7 @@ Use this only on hardware you own and are authorised to test.
 - [Andrew-dll](https://github.com/Andrew-dll)
 - [0xyg3n](https://github.com/0xyg3n)
 - [jordyidk](https://github.com/jordyidk)
+- [timytookatimber](https://github.com/timytookatimber) — 14.00 offset fixes and testing
 
 For the time spent on research.
 

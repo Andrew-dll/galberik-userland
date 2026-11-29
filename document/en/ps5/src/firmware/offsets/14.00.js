@@ -23,9 +23,9 @@ const OFFSETS = {
   wk_pop_rsp_ret: 0xa1488,
   wk_errno_got: 0x3352240,
   wk_strerror_got: 0x3352260,
-  lk_errno: 0x2e10,
-  lk_close: 0x450,
-  lk_notify: 0x1bf90,
+  lk_errno: 0xf890,
+  lk_close: 0x1c500,
+  lk_notify: 0x49a0,
   lc_strerror: 0x0, // unused: libc_strerror is read from wk_strerror_got
 };
 //#endregion
