@@ -39,16 +39,16 @@ replaces `Vector<std::reference_wrapper<CSSFontFace>>` with
 | Firmware | WebKit build | Offsets | Heap geometry | Status |
 |---|---|---|---|---|
 | `13.60` | `Neko.1340` (`e63acdc1…`) | verified | device-calibrated | reference profile |
-| `14.00` | `Neko.1400` | verified against dumps | shipped | validate on device |
+| `14.00` | `Neko.1400` | verified against dumps | device-calibrated | tested on device |
 | `14.10` | `Neko.1400` | verified against dumps | shipped | validate on device |
 | `14.20`+ | — | — | — | patched upstream, not supported |
 
 `14.00` and `14.10` NKWebKit LOAD segments are byte-identical, so the WebKit
 offsets are shared.
 
-## TODO: calibrate 14.00 and 14.10
+## TODO: calibrate 14.10
 
-`13.60` is validated on retail hardware. To finish `14.00` or `14.10`:
+`13.60` and `14.00` are validated on retail hardware. To finish `14.10`:
 
 - [ ] Re-verify the offsets in `src/firmware/offsets/<version>.js` against the
       NKWebKit and libkernel dumps for your exact build.
