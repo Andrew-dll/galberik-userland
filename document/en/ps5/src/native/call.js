@@ -44,24 +44,41 @@ function native_call(address, args, return_offset = RESULT_OFF, rax = null, forc
   const trigger = trigger_stage;
 
   const capture_stack = () => {
-    stage_write64(stage_view, CAPTURE_MARK, 0xffffffffffffffffn);
-    stage_write64(stage_view, STAGE_K + 8, stage.backing + CAPTURE_MARK);
-    stage_write64(stage_view, STAGE_K + 16, targets.capture_target);
-    trigger();
-
-    const lo = stage_view.getUint32(CAPTURE_MARK, true);
-    const hi = stage_view.getUint32(CAPTURE_MARK + 4, true);
-    if (lo === 0xffffffff && hi === 0xffffffff) throw new Error('STACK_CAPTURE_NOT_EXECUTED');
-    if (!hi || hi >= 0x80000000 || lo & 7) throw new Error('STACK_CAPTURE_INVALID');
-    const rsp = hi * 4294967296 + lo;
-    if (rsp >= stage.backing && rsp < stage.backing + STAGE_SIZE) throw new Error('STACK_CAPTURE_INVALID');
-
-    const saved_return = read_qword(read_memory(rsp, 8, 'CAPTURE_RETURN'), 0);
-    return { rsp, saved_return };
+    let c0 = 0;
+    let c1 = 0;
+    let rsp = 0;
+    for (let pass = 0; pass < 3; ++pass) {
+      if (pass < 2) {
+        const mark = STAGE_MARK + pass * STAGE_MARK_STRIDE;
+        stage_write64(stage_view, mark, 0xffffffffffffffffn);
+        stage_write64(stage_view, STAGE_K + 8, stage.backing + mark);
+        stage_write64(stage_view, STAGE_K + 16, targets.capture_target);
+      } else {
+        const l0 = stage_view.getUint32(STAGE_MARK, true);
+        const h0 = stage_view.getUint32(STAGE_MARK + 4, true);
+        const l1 = stage_view.getUint32(STAGE_MARK + STAGE_MARK_STRIDE, true);
+        const h1 = stage_view.getUint32(STAGE_MARK + STAGE_MARK_STRIDE + 4, true);
+        c0 = l0 + h0 * 4294967296;
+        c1 = l1 + h1 * 4294967296;
+        if (!h0) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + '!h0');
+          if( h0 >= 0x80000000) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + 'h0>=0x80000000');
+            if(l0 & 7)throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + 'l0 & 7');
+              if(!h1) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + '!h1');
+                if( h1 >= 0x80000000) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + 'h1>=0x80000000');
+                  if(l1 & 7) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + 'l1 & 7');
+                    if( c0 !== c1) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + '(c1 !=== c0)');
+          rsp = c1;
+          const saved_return = read_qword(read_memory(rsp, 8, 'CAPTURE_RETURN'), 0);
+          const restore = { slot: rsp, value: saved_return };
+          const calls = [{ rax: rax, address: address, args: args }];
+          build_call_sequence(stage, targets, calls, c1, RESULT_OFF);
+        }
+        target.sizeAdjust = next_size_adjust();
+      }
   };
 
   seed_result(offset);
-
+  
   try {
     let return_slot = forced_slot;
     let restore = 0;
@@ -70,23 +87,9 @@ function native_call(address, args, return_offset = RESULT_OFF, rax = null, forc
       const capture = capture_stack();
       restore_carrier(snapshot);
       if (!carrier_matches(snapshot)) throw new Error('CAPTURE_CARRIER_RESTORE');
-      if (!is_code(capture.saved_return)) {
-        beacon('NATIVE_RET', `rsp=0x${hex64(capture.rsp)}|value=0x${hex64(capture.saved_return)}`);
-        flush_beacons();
-        throw new Error('NATIVE_RETURN_ADDRESS');
-      }
-      return_slot = capture.rsp;
-      restore = { slot: capture.rsp, value: capture.saved_return };
-      beacon(
-        'NATIVE',
-        `addr=0x${hex64(address)}|args=${args.length}|rsp=0x${hex64(capture.rsp)}|ret=0x${hex64(capture.saved_return)}`,
-      );
       flush_beacons();
     }
 
-    arm();
-    build_call_chain(stage, targets, address, args, return_slot, offset, rax, restore);
-    trigger();
   } finally {
     disarm_stage();
     restore_carrier(snapshot);
