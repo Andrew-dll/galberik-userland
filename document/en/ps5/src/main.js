@@ -98,6 +98,7 @@ async function main() {
   }
 
   logger.info(`pid = ${result.verdict}`);
+  logger.info(`fw = ${get_fwversion()}` );
 }
 //#endregion
 
