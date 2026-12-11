@@ -68,10 +68,13 @@ function native_call(address, args, return_offset = RESULT_OFF, rax = null, forc
                   if(l1 & 7) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + 'l1 & 7');
                     if( c0 !== c1) throw new Error('STACK_UNSTABLE_PRE_PIVOT_' + '(c1 !=== c0)');
           rsp = c1;
-          const saved_return = read_qword(read_memory(rsp, 8, 'CAPTURE_RETURN'), 0);
-          const restore = { slot: rsp, value: saved_return };
-          const calls = [{ rax: rax, address: address, args: args }];
-          build_call_sequence(stage, targets, calls, c1, RESULT_OFF);
+          if(rax === null){
+            const calls = [{ address: address, args: args }];
+            build_call_sequence(stage, targets, calls, c1, RESULT_OFF);
+          } else {
+            const calls = [{ rax: rax, address: address, args: args }];
+            build_call_sequence(stage, targets, calls, c1, RESULT_OFF);
+          }
         }
         target.sizeAdjust = next_size_adjust();
       }
